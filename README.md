@@ -1,17 +1,23 @@
 # Wall-Lift Workbench
 
-I wanted a full-size workbench in the garage and the floor space back when I was done. This is my model of a bench that sits level at 33 inches and folds vertically against the wall.
+A plywood-topped garage workbench that folds vertically against the wall. A hinged 2×4 leg frame supports the room-side edge at working height and folds beneath the top for storage.
 
-[![The deployed workbench with its folding leg, wall tracks and ceiling cables](docs/workbench-preview.png)](https://thatoneguydavid.github.io/Wall-Lift-Workbench/)
+[![Deployed workbench with plywood top, folding leg frame, wall tracks and ceiling pulleys](docs/workbench-preview.png)](https://thatoneguydavid.github.io/Wall-Lift-Workbench/)
 
-**[Move the workbench in 3D](https://thatoneguydavid.github.io/Wall-Lift-Workbench/)**
+**[Open the interactive 3D viewer](https://thatoneguydavid.github.io/Wall-Lift-Workbench/)**
 
-### How it moves
+## Specifications
 
-The leg folds first. Two rounded 2×4 uprights pivot inside the frame and tuck beneath the plywood. On the way back down, the leg opens once the worktop is level. You can scrub through that fold in the first 20% of the viewer’s slider.
+| Feature | Model |
+| --- | --- |
+| Worktop | 111″ × 48″ |
+| Working height | 33″ to the top of the plywood |
+| Storage position | Vertical against the wall |
+| Drum diameters | 4″ for the wall-side cables and 4¼″ for the tip cables |
+| Drum travel | 3.55 turns from level to vertical |
 
-The part I wanted to try was moving both edges of the bench with one drive. Rollers guide the wall-side edge in a pair of garage-door tracks. Cables from that edge pass over wall pulleys and wind onto a 4-inch drum. A second pair runs from the room-side tips, over ceiling pulleys, and back to a 4¼-inch drum fixed to the first. The wraps go in opposite directions. As the rollers rise, the second drum lets out cable so the tips can swing down and toward the wall.
+## Cable drive
 
-The modeled lift takes about 3.55 drum turns. The tightest spot comes partway through the swing, when the timber passes about 1.4 inches above the floor. Orbit to the side and move the slider slowly to see it.
+Rollers guide the wall-side edge in two vertical tracks. A pair of cables lifts that edge while a second pair runs over ceiling pulleys to the room-side tips. The two pairs wind in opposite directions on drums fixed to the same spindle. As the first drum takes up cable, the second pays it out.
 
-This is a CAD motion study. The model checks travel and clearance. Load capacity, braking and ceiling anchorage still need engineering before a build.
+CAD motion study. Travel and clearances have been checked in the model. Load capacity, braking and ceiling anchorage have not been evaluated.
