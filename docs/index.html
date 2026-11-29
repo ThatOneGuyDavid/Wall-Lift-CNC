@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#202626">
+<title>Wall-Lift Workbench · Motion study</title>
+<style>
+:root{color-scheme:dark;--bg:#202626;--panel:#171c1c;--line:#414a48;--text:#f3f1e9;--muted:#bec6bf;--accent:#efd39a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--panel);color:var(--text);font-family:Inter,system-ui,sans-serif}
+main{height:100vh;height:100dvh;min-height:420px;display:flex;flex-direction:column}
+header,footer{padding:clamp(14px,2.1vw,28px) clamp(18px,4vw,64px)}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line)}
+h1{font:normal clamp(1.65rem,3.1vw,3rem)/1.1 Georgia,serif;letter-spacing:-.035em;margin:0}
+header p,.hint{margin:0;color:var(--muted);font-size:.86rem}
+.stage{position:relative;background:var(--bg);flex:1;min-height:0}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.status{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);padding:2rem;text-align:center}
+[hidden]{display:none!important}
+footer{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(9rem,1fr) minmax(15rem,2fr) minmax(9rem,1fr);align-items:center;gap:1.6rem}
+label{font-weight:600}.position{display:flex;flex-direction:column;gap:4px}
+output{font-size:.9rem;color:var(--accent);font-variant-numeric:tabular-nums}
+input{width:100%;accent-color:var(--accent);margin:0;cursor:pointer;height:26px}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem}
+.hint{line-height:1.5;text-align:right}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:720px){header{align-items:start;flex-direction:column;gap:.35rem}footer{grid-template-columns:1fr;gap:.4rem}.position{flex-direction:row;justify-content:space-between}.hint{text-align:center;font-size:.75rem;margin-top:.25rem}}
+</style>
+</head>
+<body><main>
+<header><h1>Wall-Lift Workbench</h1><p>A folding garage bench on a single cable drive.</p></header>
+<div class="stage"><canvas aria-label="Three-dimensional model of the folding workbench"></canvas><div class="status" id="status" role="status">Loading workbench…</div></div>
+<footer>
+<div class="position"><label for="travel">Bench position</label><output id="phase" for="travel">Deployed · 0%</output></div>
+<div><input type="range" id="travel" min="0" max="100" step=".1" value="0" disabled><div class="ends"><span>Deployed</span><span>Stored</span></div></div>
+<p class="hint" id="hint">Drag to orbit · Scroll to zoom<br>Right-drag to pan</p>
+</footer></main><script defer src="./viewer.bundle.js"></script></body></html>
