@@ -2,7 +2,7 @@
 
 A plywood-topped garage workbench that folds vertically against the wall. A hinged 2×4 leg frame supports the room-side edge at working height and folds beneath the top for storage.
 
-[![Deployed workbench with plywood top, folding leg frame, wall tracks and ceiling pulleys](docs/workbench-preview.png)](https://thatoneguydavid.github.io/Wall-Lift-Workbench/)
+[![Animation of the leg folding, the workbench rising into vertical storage, and the bench returning to working height](docs/workbench-motion.gif)](https://thatoneguydavid.github.io/Wall-Lift-Workbench/)
 
 **[Open the interactive 3D viewer](https://thatoneguydavid.github.io/Wall-Lift-Workbench/)**
 
