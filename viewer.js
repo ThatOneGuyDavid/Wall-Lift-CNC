@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+const cutaway = document.body.dataset.model === 'cutaway';
 const canvas = document.querySelector('canvas');
 const status = document.querySelector('#status');
 const travel = document.querySelector('#travel');
@@ -27,30 +28,45 @@ async function openWorkbench() {
     document.querySelector('#hint').textContent = 'Drag to orbit · Pinch to zoom · Two fingers to pan';
   }
 
-  const {scene: model, animations} = await new GLTFLoader().loadAsync('./workbench.glb');
-  const clip = animations[0];
-  if (!clip?.duration) throw new Error('Missing workbench animation');
+  const asset = cutaway ? './drum-anchor-cutaway.glb' : './workbench.glb';
+  const {scene: model, animations} = await new GLTFLoader().loadAsync(asset);
   scene.add(model);
-  const mixer = new THREE.AnimationMixer(model);
-  const action = mixer.clipAction(clip);
-  action.setLoop(THREE.LoopOnce, 1);
-  action.clampWhenFinished = true;
-  action.play();
-  function seek() {
-    const percent = travel.valueAsNumber;
-    action.paused = false;
-    mixer.setTime(clip.duration * percent / 100);
-    const state = percent === 0 ? 'Deployed' : percent < 20 ? 'Leg folding' :
-      percent === 20 ? 'Leg folded' : percent < 100 ? 'Frame in travel' : 'Stored';
-    phase.value = state + ' · ' + Number(percent.toFixed(1)) + '%';
-    travel.setAttribute('aria-valuetext', phase.value);
-    render();
+  if (cutaway) {
+    model.scale.setScalar(0.001);
+    controls.minDistance = 0.025;
+    model.traverse(part => {
+      if (part.isMesh) part.material.metalness = 0.15;
+    });
+    camera.add(new THREE.DirectionalLight(0xffffff, 1.5));
+    scene.add(camera);
+  } else {
+    const clip = animations[0];
+    if (!clip?.duration) throw new Error('Missing workbench animation');
+    const mixer = new THREE.AnimationMixer(model);
+    const action = mixer.clipAction(clip);
+    action.setLoop(THREE.LoopOnce, 1);
+    action.clampWhenFinished = true;
+    action.play();
+    function seek() {
+      const percent = travel.valueAsNumber;
+      action.paused = false;
+      mixer.setTime(clip.duration * percent / 100);
+      const state = percent === 0 ? 'Deployed' : percent < 20 ? 'Leg folding' :
+        percent === 20 ? 'Leg folded' : percent < 30 ? 'Manual tip travel' : percent < 100 ? 'Frame in travel' : 'Stored';
+      phase.value = state + ' · ' + Number(percent.toFixed(1)) + '%';
+      travel.setAttribute('aria-valuetext', phase.value);
+      render();
+    }
+
+    travel.addEventListener('input', seek);
+    seek();
+    travel.disabled = false;
   }
 
   // Frame the actual garage geometry in both wide and narrow viewports.
   const bounds = new THREE.Box3().setFromObject(model);
   const center = bounds.getCenter(new THREE.Vector3());
-  const direction = new THREE.Vector3(-0.72, 0.47, 1).normalize();
+  const direction = cutaway ? new THREE.Vector3(0.08, 0.05, -1).normalize() : new THREE.Vector3(-0.72, 0.47, 1).normalize();
   controls.target.copy(center);
   camera.position.copy(center).add(direction);
   camera.lookAt(center);
@@ -85,10 +101,7 @@ async function openWorkbench() {
   }
   new ResizeObserver(resize).observe(canvas);
   resize();
-  travel.addEventListener('input', seek);
-  seek();
   status.hidden = true;
-  travel.disabled = false;
 }
 openWorkbench().catch(error => {
   console.error(error);
