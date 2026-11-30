@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const cutaway = document.body.dataset.model === 'cutaway';
 const canvas = document.querySelector('canvas');
 const status = document.querySelector('#status');
 const travel = document.querySelector('#travel');
@@ -29,45 +28,30 @@ async function openWorkbench() {
     document.querySelector('#hint').textContent = 'Drag to orbit · Pinch to zoom · Two fingers to pan';
   }
 
-  const loader = new GLTFLoader();
-  const drumViews = {
-    full: {asset:'./drum-full.glb', scale:1, direction:[1,.55,.8]},
-    section: {asset:'./drum-section.glb', scale:1, direction:[.65,-1,.75]},
-    pockets: {asset:'./drum-anchor-cutaway.glb', scale:.001, direction:[.08,.05,-1]}
-  };
-  let model, animations;
-  const selector = document.querySelector('#drum-view');
-  if (cutaway) {
-    controls.minDistance = .015;
-    camera.near = .0005;
-    camera.add(new THREE.DirectionalLight(0xffffff,1.5));
-    scene.add(camera);
-  } else {
-    ({scene:model, animations} = await loader.loadAsync('./workbench.glb'));
-    scene.add(model);
-    setupGantry(model,camera,canvas,controls,travel,render);
-    const clip = animations[0];
-    if (!clip?.duration) throw new Error('Missing workbench animation');
-    const mixer = new THREE.AnimationMixer(model);
-    const action = mixer.clipAction(clip);
-    action.setLoop(THREE.LoopOnce, 1);
-    action.clampWhenFinished = true;
-    action.play();
-    function seek() {
-      const percent = travel.valueAsNumber;
-      action.paused = false;
-      mixer.setTime(clip.duration * percent / 100);
-      const state = percent === 0 ? 'Deployed' : percent < 20 ? 'Leg folding' :
-        percent === 20 ? 'Leg folded' : percent < 30 ? 'Manual tip travel' : percent < 100 ? 'Frame in travel' : 'Stored';
-      phase.value = state + ' · ' + Number(percent.toFixed(1)) + '%';
-      travel.setAttribute('aria-valuetext', phase.value);
-      render();
-    }
-
-    travel.addEventListener('input', seek);
-    seek();
-    travel.disabled = false;
+  const {scene:model, animations} = await new GLTFLoader().loadAsync('./workbench.glb');
+  scene.add(model);
+  setupGantry(model,camera,canvas,controls,travel,render);
+  const clip = animations[0];
+  if (!clip?.duration) throw new Error('Missing workbench animation');
+  const mixer = new THREE.AnimationMixer(model);
+  const action = mixer.clipAction(clip);
+  action.setLoop(THREE.LoopOnce, 1);
+  action.clampWhenFinished = true;
+  action.play();
+  function seek() {
+    const percent = travel.valueAsNumber;
+    action.paused = false;
+    mixer.setTime(clip.duration * percent / 100);
+    const state = percent === 0 ? 'Deployed' : percent < 20 ? 'Leg folding' :
+      percent === 20 ? 'Leg folded' : percent < 30 ? 'Manual tip travel' : percent < 100 ? 'Frame in travel' : 'Stored';
+    phase.value = state + ' · ' + Number(percent.toFixed(1)) + '%';
+    travel.setAttribute('aria-valuetext', phase.value);
+    render();
   }
+
+  travel.addEventListener('input', seek);
+  seek();
+  travel.disabled = false;
 
   // Frame the actual garage geometry in both wide and narrow viewports.
   let bounds, center, direction, inverse, previousFit;
@@ -111,38 +95,8 @@ async function openWorkbench() {
     render();
   }
   new ResizeObserver(resize).observe(canvas);
-  if (cutaway) {
-    const cache = new Map();
-    let revision = 0;
-    async function selectDrum() {
-      const token = ++revision;
-      const choice = drumViews[selector.value];
-      status.textContent = 'Loading drum…';
-      status.hidden = false;
-      try {
-        if (!cache.has(choice.asset)) cache.set(choice.asset,loader.loadAsync(choice.asset));
-        const gltf = await cache.get(choice.asset);
-        if (token !== revision) return;
-        if (model) scene.remove(model);
-        model = gltf.scene;
-        model.scale.setScalar(choice.scale);
-        model.traverse(part => { if (part.isMesh) part.material.metalness = .15; });
-        scene.add(model);
-        frame(choice.direction);
-        status.hidden = true;
-      } catch (error) {
-        cache.delete(choice.asset);
-        if (token === revision) status.textContent = 'Could not load this drum view. Select it again to retry.';
-        console.error(error);
-      }
-    }
-    selector.addEventListener('change',selectDrum);
-    if (location.hash === '#pockets') selector.value = 'pockets';
-    await selectDrum();
-  } else {
-    frame([-.72,.47,1]);
-    status.hidden = true;
-  }
+  frame([-.72,.47,1]);
+  status.hidden = true;
 }
 openWorkbench().catch(error => {
   console.error(error);
